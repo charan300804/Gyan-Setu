@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -43,7 +44,15 @@ type LoginFormProps = {
   showRegistration?: boolean;
 };
 
-export function LoginForm({ role, redirectUrl, showRegistration = true }: LoginFormProps) {
+export function LoginForm(props: LoginFormProps) {
+  return (
+    <Suspense fallback={<div className="flex min-h-screen items-center justify-center bg-background p-4">Loading...</div>}>
+      <LoginFormInner {...props} />
+    </Suspense>
+  );
+}
+
+function LoginFormInner({ role, redirectUrl, showRegistration = true }: LoginFormProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { toast } = useToast();

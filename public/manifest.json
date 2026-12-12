@@ -1,16 +1,33 @@
 {
+  "id": "/",
   "name": "GyanSetu",
   "short_name": "GyanSetu",
-  "description": "Digital learning for rural schools.",
+  "description": "Offline-first digital learning platform for rural schools.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
+  "orientation": "portrait-primary",
   "background_color": "#f5f3e7",
   "theme_color": "#5e6e3c",
+  "categories": ["education"],
   "icons": [
     {
       "src": "/icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Student Courses",
+      "short_name": "Courses",
+      "url": "/student/courses"
+    },
+    {
+      "name": "Practice Quiz",
+      "short_name": "Quiz",
+      "url": "/student/quiz"
     }
   ]
 }

@@ -15,7 +15,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { QrCodeScanner } from '@/components/dashboard/qr-code-scanner';
 import Link from 'next/link';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { db } from '@/lib/firebase';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import type { Student } from '@/lib/types';
@@ -36,6 +36,14 @@ const principalNavItems: NavItem[] = [
 
 
 export default function TeacherDashboardPage() {
+    return (
+        <Suspense fallback={<DashboardLayout navItems={baseNavItems}><p>Loading dashboard data...</p></DashboardLayout>}>
+            <TeacherDashboardContent />
+        </Suspense>
+    );
+}
+
+function TeacherDashboardContent() {
     const searchParams = useSearchParams();
     const router = useRouter();
     const pathname = usePathname();

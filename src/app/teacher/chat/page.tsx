@@ -1,4 +1,5 @@
 'use client';
+import { Suspense } from 'react';
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
 import { ChatLayout } from '@/components/chat/chat-layout';
 import { chatContacts, conversations } from '@/lib/data';
@@ -14,6 +15,14 @@ const teacherNavItems: NavItem[] = [
 ];
 
 export default function TeacherChatPage() {
+    return (
+        <Suspense fallback={<DashboardLayout navItems={teacherNavItems}><div className="p-4">Loading messages...</div></DashboardLayout>}>
+            <TeacherChatContent />
+        </Suspense>
+    );
+}
+
+function TeacherChatContent() {
     const searchParams = useSearchParams();
     const defaultContactId = searchParams.get('contactId') || chatContacts[0].id;
     const defaultConversation = conversations.find(c => c.contactId === defaultContactId);

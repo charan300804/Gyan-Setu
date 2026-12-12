@@ -30,22 +30,26 @@ import { doc, setDoc, collection, query, where, getDocs, limit } from 'firebase/
 import { auth, db } from '@/lib/firebase';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 
-const formSchema = z.object({
+const baseFormSchema = z.object({
   fullName: z.string().min(1, { message: 'Full name is required.' }),
   email: z.string().email({ message: 'Please enter a valid email.' }),
   password: z.string().min(8, { message: 'Password must be at least 8 characters.' }),
   confirmPassword: z.string(),
   class: z.string().optional(),
-}).refine(data => data.password === data.confirmPassword, {
-  message: "Passwords don't match",
-  path: ['confirmPassword'],
-}).refine(data => (formSchema.isStudent ? data.class && data.class.length > 0 : true), {
-    message: 'Please select a class.',
-    path: ['class'],
 });
 
-// Hack to pass role context to schema refinement
-formSchema.isStudent = false;
+type RegisterFormValues = z.infer<typeof baseFormSchema>;
+
+const createFormSchema = (isStudent: boolean) =>
+  baseFormSchema
+    .refine(data => data.password === data.confirmPassword, {
+      message: "Passwords don't match",
+      path: ['confirmPassword'],
+    })
+    .refine(data => (isStudent ? Boolean(data.class && data.class.length > 0) : true), {
+      message: 'Please select a class.',
+      path: ['class'],
+    });
 
 type RegisterFormProps = {
   role: 'Student' | 'Principal';
@@ -55,9 +59,9 @@ type RegisterFormProps = {
 export function RegisterForm({ role, redirectUrl }: RegisterFormProps) {
   const router = useRouter();
   const { toast } = useToast();
-  formSchema.isStudent = role === 'Student';
+  const formSchema = createFormSchema(role === 'Student');
   
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<RegisterFormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       fullName: '',
@@ -71,7 +75,7 @@ export function RegisterForm({ role, redirectUrl }: RegisterFormProps) {
   const availableClasses = ["6th A", "6th B", "7th A", "7th B", "8th A", "8th B"];
 
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
+  async function onSubmit(values: RegisterFormValues) {
     try {
       if (role === 'Principal') {
         const principalQuery = query(collection(db, 'users'), where('role', '==', 'Principal'), limit(1));

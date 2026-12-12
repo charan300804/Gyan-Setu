@@ -6,8 +6,11 @@ import { QRCodeSVG } from 'qrcode.react';
 import { courses, students } from "@/lib/data";
 
 export function QrCodeGenerator() {
-    // Mock data for the current student and their progress
-    const student = students[0];
+    const student = students[0] ?? {
+        id: 'local-student',
+        name: 'Student',
+        class: '6th A',
+    };
     const studentProgress = {
         studentId: student.id,
         studentName: student.name,

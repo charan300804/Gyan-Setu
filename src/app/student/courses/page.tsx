@@ -7,6 +7,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { useEffect, useState } from 'react';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
+import { useOfflineSync } from '@/components/offline/offline-sync-provider';
 
 const studentNavItems: NavItem[] = [
     { title: 'Home', href: '/', icon: 'Home' },
@@ -18,18 +19,26 @@ const studentNavItems: NavItem[] = [
 export default function CoursesPage() {
     const [courses, setCourses] = useState<Course[]>([]);
     const [loading, setLoading] = useState(true);
+    const { cacheCourses, getCachedCourses } = useOfflineSync();
 
     useEffect(() => {
         async function fetchCourses() {
             setLoading(true);
-            const coursesCollection = collection(db, 'courses');
-            const courseSnapshot = await getDocs(coursesCollection);
-            const courseList = courseSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Course));
-            setCourses(courseList);
-            setLoading(false);
+            try {
+                const coursesCollection = collection(db, 'courses');
+                const courseSnapshot = await getDocs(coursesCollection);
+                const courseList = courseSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Course));
+                setCourses(courseList);
+                await cacheCourses(courseList);
+            } catch {
+                const cached = await getCachedCourses();
+                setCourses(cached);
+            } finally {
+                setLoading(false);
+            }
         }
         fetchCourses();
-    }, []);
+    }, [cacheCourses, getCachedCourses]);
 
     const allLanguages = ['All', ...Array.from(new Set(courses.map(c => c.language)))];
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { Suspense } from 'react';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { SidebarContent, SidebarHeader, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarTrigger, useSidebar } from '@/components/ui/sidebar';
@@ -22,6 +23,14 @@ const Logo = () => {
 }
 
 export function AppSidebar({ navItems }: { navItems: NavItem[] }) {
+  return (
+    <Suspense fallback={null}>
+      <AppSidebarInner navItems={navItems} />
+    </Suspense>
+  );
+}
+
+function AppSidebarInner({ navItems }: { navItems: NavItem[] }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const role = searchParams.get('role');

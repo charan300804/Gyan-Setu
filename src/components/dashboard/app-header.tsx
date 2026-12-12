@@ -14,6 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useEffect, useState } from 'react';
 import { onAuthStateChanged } from 'firebase/auth';
 import type { User as FirebaseUser } from 'firebase/auth';
+import { OfflineStatusIndicator } from '@/components/offline/offline-status-indicator';
 
 const Logo = () => (
     <Link href="/" className="text-2xl font-bold font-headline text-primary tracking-tighter hidden md:block group-data-[state=collapsed]:hidden">
@@ -61,6 +62,7 @@ export function AppHeader() {
       </div>
 
       <div className="flex items-center gap-2 md:gap-4 ml-auto">
+        <OfflineStatusIndicator />
         <DropdownMenu>
             <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" className='w-8 h-8'>

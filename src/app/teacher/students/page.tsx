@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
 import type { NavItem } from '@/lib/types';
@@ -27,6 +27,14 @@ const teacherNavItems: NavItem[] = [
 ];
 
 export default function TeacherStudentsPage() {
+    return (
+        <Suspense fallback={<DashboardLayout navItems={teacherNavItems}><p>Loading students...</p></DashboardLayout>}>
+            <TeacherStudentsContent />
+        </Suspense>
+    );
+}
+
+function TeacherStudentsContent() {
     const searchParams = useSearchParams();
     const selectedClass = searchParams.get('class');
     const [searchTerm, setSearchTerm] = useState('');

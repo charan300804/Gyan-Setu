@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { Suspense, useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { DashboardLayout } from '@/components/dashboard/dashboard-layout';
 import type { NavItem, Teacher } from '@/lib/types';
@@ -38,6 +38,14 @@ const principalNavItems: NavItem[] = [
 ];
 
 export default function TeacherManagementPage() {
+    return (
+        <Suspense fallback={<DashboardLayout navItems={principalNavItems}><p>Loading teachers...</p></DashboardLayout>}>
+            <TeacherManagementPageInner />
+        </Suspense>
+    );
+}
+
+function TeacherManagementPageInner() {
     const searchParams = useSearchParams();
     const role = searchParams.get('role') || 'Principal';
     

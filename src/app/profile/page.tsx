@@ -45,7 +45,7 @@ export default function ProfilePage() {
     return () => unsubscribe();
   }, []);
 
-  const getNavItems = () => {
+  const getNavItems = (): NavItem[] => {
     if (userRole?.includes('Teacher') || userRole === 'Principal') {
       return teacherNavItems;
     }

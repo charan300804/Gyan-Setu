@@ -7,12 +7,15 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { ArrowLeft, BookOpen, Clock, FileText, Trophy } from 'lucide-react';
+import { ArrowLeft, BookOpen, CheckCircle2, Clock, FileText, Trophy } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
 import { doc, getDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { auth, db } from '@/lib/firebase';
+import { useOfflineSync } from '@/components/offline/offline-sync-provider';
+import { useToast } from '@/hooks/use-toast';
 
 const studentNavItems: NavItem[] = [
     { title: 'Home', href: '/', icon: 'Home' },
@@ -21,24 +24,65 @@ const studentNavItems: NavItem[] = [
     { title: 'Quizzes', href: '/student/quiz', icon: 'Trophy' },
 ];
 
-export default function CourseDetailPage({ params: { courseId } }: { params: { courseId: string } }) {
+export default function CourseDetailPage() {
+    const params = useParams<{ courseId: string }>();
+    const courseId = Array.isArray(params?.courseId) ? params.courseId[0] : params?.courseId ?? '';
     const [course, setCourse] = useState<Course | null>(null);
     const [loading, setLoading] = useState(true);
+    const { isOnline, cacheCourses, getCachedCourse, saveCourseProgress } = useOfflineSync();
+    const { toast } = useToast();
 
     useEffect(() => {
         async function fetchCourse() {
             setLoading(true);
-            const docRef = doc(db, 'courses', courseId);
-            const docSnap = await getDoc(docRef);
-            if (docSnap.exists()) {
-                setCourse({ id: docSnap.id, ...docSnap.data() } as Course);
+            try {
+                const docRef = doc(db, 'courses', courseId);
+                const docSnap = await getDoc(docRef);
+                if (docSnap.exists()) {
+                    const loaded = { id: docSnap.id, ...docSnap.data() } as Course;
+                    setCourse(loaded);
+                    await cacheCourses([loaded]);
+                } else {
+                    const cached = await getCachedCourse(courseId);
+                    if (cached) setCourse(cached);
+                }
+            } catch {
+                const cached = await getCachedCourse(courseId);
+                if (cached) setCourse(cached);
+            } finally {
+                setLoading(false);
             }
-            setLoading(false);
         }
         if (courseId) {
             fetchCourse();
         }
-    }, [courseId]);
+    }, [courseId, cacheCourses, getCachedCourse]);
+
+    const handleAdvanceProgress = async () => {
+        if (!course) return;
+        const step = course.modules > 0 ? Math.ceil(100 / course.modules) : 25;
+        const nextProgress = Math.min(100, course.progress + step);
+        const completedModules = Math.min(
+            course.modules,
+            Math.round((nextProgress / 100) * course.modules)
+        );
+        const updatedCourse: Course = { ...course, progress: nextProgress };
+        setCourse(updatedCourse);
+        await cacheCourses([updatedCourse]);
+        await saveCourseProgress({
+            courseId: course.id,
+            studentId: auth.currentUser?.uid || 'local-student',
+            title: course.title,
+            progress: nextProgress,
+            completedModules,
+        });
+        toast({
+            title: isOnline ? 'Progress Synced' : 'Progress Saved Offline',
+            description: isOnline
+                ? `Updated "${course.title}" to ${nextProgress}%.`
+                : `Saved ${nextProgress}% locally in IndexedDB. It will sync automatically when online.`,
+        });
+    };
 
     if (loading) {
         return (
@@ -95,12 +139,25 @@ export default function CourseDetailPage({ params: { courseId } }: { params: { c
                                     <Progress value={course.progress} className="h-2" />
                                 </div>
                             )}
-                            <Button asChild className="w-full">
-                                <Link href="/student/quiz">
-                                    <Trophy className="mr-2 h-4 w-4" />
-                                    {course.progress > 0 ? 'Continue to Quiz' : 'Start Quiz'}
-                                </Link>
-                            </Button>
+                            <div className="space-y-2">
+                                {course.progress < 100 && (
+                                    <Button
+                                        type="button"
+                                        variant="secondary"
+                                        className="w-full"
+                                        onClick={() => void handleAdvanceProgress()}
+                                    >
+                                        <CheckCircle2 className="mr-2 h-4 w-4" />
+                                        Complete Next Module
+                                    </Button>
+                                )}
+                                <Button asChild className="w-full">
+                                    <Link href="/student/quiz">
+                                        <Trophy className="mr-2 h-4 w-4" />
+                                        {course.progress > 0 ? 'Continue to Quiz' : 'Start Quiz'}
+                                    </Link>
+                                </Button>
+                            </div>
                         </div>
                     </div>
                 </CardHeader>

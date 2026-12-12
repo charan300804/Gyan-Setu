@@ -9,7 +9,7 @@ import { QrCodeGenerator } from '@/components/dashboard/qr-code-generator';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { auth, db } from '@/lib/firebase';
 import { collection, getDocs, query, where } from 'firebase/firestore';
 import type { Course } from '@/lib/types';
@@ -23,6 +23,14 @@ const studentNavItems: NavItem[] = [
 ];
 
 export default function StudentDashboardPage() {
+  return (
+    <Suspense fallback={<DashboardLayout navItems={studentNavItems}><div className="flex justify-center items-center h-full"><p>Loading...</p></div></DashboardLayout>}>
+      <StudentDashboardContent />
+    </Suspense>
+  );
+}
+
+function StudentDashboardContent() {
   const searchParams = useSearchParams();
   const studentClass = searchParams.get('class');
   const [studentName, setStudentName] = useState('Back');
@@ -73,7 +81,7 @@ export default function StudentDashboardPage() {
             <Card className="bg-primary/5 border-primary/20 shadow-sm">
                 <CardHeader>
                     <CardTitle className="font-headline text-2xl md:text-3xl">Welcome {studentName}, to Class {studentClass}!</CardTitle>
-                    <CardDescription>Ready to continue your learning journey? Let's make today productive.</CardDescription>
+                    <CardDescription>Ready to continue your learning journey? Let&apos;s make today productive.</CardDescription>
                 </CardHeader>
             </Card>
 

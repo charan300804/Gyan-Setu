@@ -68,7 +68,7 @@ export function QrCodeScanner() {
             <ScanLine /> Scan Student QR Code
           </DialogTitle>
           <DialogDescription>
-            Point your camera at the QR code on the student's device to sync their progress.
+            Point your camera at the QR code on the student&apos;s device to sync their progress.
           </DialogDescription>
         </DialogHeader>
         <div className="p-4 bg-muted rounded-lg relative overflow-hidden">

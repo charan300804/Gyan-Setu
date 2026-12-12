@@ -1,6 +1,7 @@
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster";
+import { OfflineSyncProvider } from "@/components/offline/offline-sync-provider";
 
 export const metadata: Metadata = {
   title: 'GyanSetu',
@@ -22,8 +23,10 @@ export default function RootLayout({
         <meta name="theme-color" content="#f5f3e7" />
       </head>
       <body className="font-body antialiased">
-        {children}
-        <Toaster />
+        <OfflineSyncProvider>
+          {children}
+          <Toaster />
+        </OfflineSyncProvider>
       </body>
     </html>
   );

@@ -42,7 +42,7 @@ export function StudentSummary({ studentData }: StudentSummaryProps) {
             <Sparkles className="text-accent h-6 w-6"/> 
             AI-Generated Summary
         </CardTitle>
-        <CardDescription>A quick overview of this student's performance.</CardDescription>
+        <CardDescription>A quick overview of this student&apos;s performance.</CardDescription>
       </CardHeader>
       <CardContent className="min-h-[8rem] flex items-center justify-center">
         {loading ? (
@@ -56,7 +56,7 @@ export function StudentSummary({ studentData }: StudentSummaryProps) {
           </div>
         ) : (
             <div className="text-center text-muted-foreground">
-                <p>Click the button to generate an AI summary of the student's progress.</p>
+                <p>Click the button to generate an AI summary of the student&apos;s progress.</p>
             </div>
         )}
       </CardContent>

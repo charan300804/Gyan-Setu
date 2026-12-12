@@ -11,6 +11,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, BookOpen, CheckCircle2, Percent, MessageSquare } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
 import { doc, getDoc, collection, getDocs } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 
@@ -22,7 +23,9 @@ const teacherNavItems: NavItem[] = [
   { title: 'Messages', href: '/teacher/chat', icon: 'MessageSquare' },
 ];
 
-export default function StudentProfilePage({ params: { studentId } }: { params: { studentId: string } }) {
+export default function StudentProfilePage() {
+    const params = useParams<{ studentId: string }>();
+    const studentId = Array.isArray(params?.studentId) ? params.studentId[0] : params?.studentId ?? '';
     const [student, setStudent] = useState<Student | null>(null);
     const [courses, setCourses] = useState<Course[]>([]);
     const [loading, setLoading] = useState(true);

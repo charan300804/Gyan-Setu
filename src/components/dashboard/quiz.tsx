@@ -7,16 +7,21 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { sampleQuiz } from '@/lib/data';
-import { CheckCircle2, XCircle, Award, RotateCw } from 'lucide-react';
+import { CheckCircle2, XCircle, Award, RotateCw, CloudOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import { auth } from '@/lib/firebase';
+import { useOfflineSync } from '@/components/offline/offline-sync-provider';
 
 export function QuizComponent() {
+  const { isOnline, saveQuizAttempt } = useOfflineSync();
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
   const [score, setScore] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
   const [isAnswered, setIsAnswered] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
+  const [savedOffline, setSavedOffline] = useState(false);
 
   const totalQuestions = sampleQuiz.questions.length;
   const currentQuestion = sampleQuiz.questions[currentQuestionIndex];
@@ -24,6 +29,11 @@ export function QuizComponent() {
 
   const handleAnswerSubmit = () => {
     if (!selectedAnswer) return;
+
+    setAnswers((prev) => ({
+      ...prev,
+      [String(currentQuestionIndex)]: selectedAnswer,
+    }));
 
     if (selectedAnswer === currentQuestion.correctAnswer) {
       setScore(score + 1);
@@ -38,6 +48,17 @@ export function QuizComponent() {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
     } else {
       setIsFinished(true);
+      const studentId = auth.currentUser?.uid || 'local-student';
+      void saveQuizAttempt({
+        quizId: sampleQuiz.id,
+        courseId: sampleQuiz.courseId,
+        studentId,
+        score,
+        bestScore: score,
+        totalQuestions,
+        completedAt: Date.now(),
+        answers,
+      }).then(() => setSavedOffline(true));
     }
   };
 
@@ -45,8 +66,10 @@ export function QuizComponent() {
     setCurrentQuestionIndex(0);
     setSelectedAnswer(null);
     setScore(0);
+    setAnswers({});
     setIsAnswered(false);
     setIsFinished(false);
+    setSavedOffline(false);
   }
 
   if (isFinished) {
@@ -59,9 +82,24 @@ export function QuizComponent() {
                 <CardTitle className="text-3xl font-headline">Quiz Completed!</CardTitle>
                 <CardDescription>Great job finishing the quiz.</CardDescription>
             </CardHeader>
-            <CardContent className="text-center">
+            <CardContent className="text-center space-y-2">
                 <p className="text-4xl font-bold">Your score: {score} / {totalQuestions}</p>
                 <p className="text-xl text-muted-foreground">{Math.round((score/totalQuestions)*100)}%</p>
+                {savedOffline && (
+                  <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground pt-2">
+                    {isOnline ? (
+                      <>
+                        <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                        Result saved to IndexedDB and synced.
+                      </>
+                    ) : (
+                      <>
+                        <CloudOff className="h-4 w-4 text-amber-600" />
+                        Saved offline in IndexedDB — will sync automatically when online.
+                      </>
+                    )}
+                  </p>
+                )}
             </CardContent>
             <CardFooter className="flex-col sm:flex-row gap-4">
                 <Button onClick={handleRestart} className='w-full'><RotateCw className="mr-2 h-4 w-4" /> Try Again</Button>

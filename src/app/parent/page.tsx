@@ -82,7 +82,7 @@ export default function ParentDashboardPage() {
         <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
             <div>
                 <h1 className="text-2xl font-bold tracking-tight">Parent Dashboard</h1>
-                <p className="text-muted-foreground">Welcome! Here's a summary of {child.name}'s progress.</p>
+                <p className="text-muted-foreground">Welcome! Here&apos;s a summary of {child.name}&apos;s progress.</p>
             </div>
             <Card className="flex items-center p-4 gap-4 shadow-sm w-full sm:w-auto">
                 <Avatar className='w-12 h-12 border-2 border-primary'>
